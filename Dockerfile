@@ -3,9 +3,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1 OPENBLAS_NUM_THREA
 WORKDIR /app
 COPY requirements.txt requirements-linux.txt ./
 RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && apt-get clean && python -m pip install --no-cache-dir -r requirements-linux.txt && mkdir -p /data && chown 10001:10001 /data
-COPY app.py climate.py reports.py verification.py test_climate.py ./
+COPY app.py climate.py reports.py verification.py public_api.py weather.py test_climate.py ./
 COPY tools ./tools
 COPY static ./static
+COPY 1C ./1C
 COPY data ./data
 COPY tests ./tests
 USER 10001:10001

@@ -17,7 +17,11 @@ test_units (test_climate.TestModel.test_units) ... ok
 test_bad_load (test_climate.TestStorage.test_bad_load) ... ok
 test_dataset_and_history (test_climate.TestStorage.test_dataset_and_history) ... ok
 test_export_recalculation (test_climate.TestStorage.test_export_recalculation) ... ok
+test_api_1c_roundtrip (tests.test_http.TestHTTP.test_api_1c_roundtrip) ... ok
+test_api_errors (tests.test_http.TestHTTP.test_api_errors) ... ok
+test_api_no_data (tests.test_http.TestHTTP.test_api_no_data) ... ok
 test_bad_origin_and_input (tests.test_http.TestHTTP.test_bad_origin_and_input) ... ok
+test_europe_domain (tests.test_http.TestHTTP.test_europe_domain) ... ok
 test_full_cycle (tests.test_http.TestHTTP.test_full_cycle) ... ok
 test_import_missing (tests.test_http.TestHTTP.test_import_missing) ... ok
 test_archive_contents (tests.test_release.TestRelease.test_archive_contents) ... ok
@@ -38,16 +42,18 @@ test_schema_upgrade (tests.test_release.TestRelease.test_schema_upgrade) ... ok
 test_step_boundaries (tests.test_release.TestRelease.test_step_boundaries) ... ok
 test_transaction_rollback (tests.test_release.TestRelease.test_transaction_rollback) ... ok
 test_wrong_code (tests.test_release.TestRelease.test_wrong_code) ... ok
+test_cache_and_expiry (tests.test_weather.TestWeather.test_cache_and_expiry) ... ok
+test_response_and_units (tests.test_weather.TestWeather.test_response_and_units) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 45.816s
+Ran 38 tests in 68.195s
 
 OK
 OCI EXIT 0
 http://127.0.0.1:8765/
 HEALTH CHECK
-{"status": "ok", "version": "1.1.0"}
-{"algorithm": "1.1.0", "box": [37.0, 55.0, 38.0, 56.0], "year": 2024, "month": 7, "cells": [{"lat": 56.0, "lon
+{"status": "ok", "api": "v1", "version": "1.2.0"}
+{"id": "D524D7FDF1CB416D", "created_utc": "2026-12-27T16:51:02.146739+00:00", "algorithm": "1.2.0", "dataset":
 ZIP BYTES
 89847 /run/package
-[  108.518070] reboot: Power down
+[  131.195680] reboot: Power down

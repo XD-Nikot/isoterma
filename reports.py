@@ -80,7 +80,8 @@ def _render(r):
     text(562,40,'№ '+r['id'],9,False,muted,'right')
     box(33,53,529,1,rule)
     text(33,85,f"{MONTHS[r['month']-1]} {r['year']}  ·  Температура воздуха на высоте 2 м",18,True)
-    text(33,106,f"Широта {s:.10g}° … {n:.10g}°     Долгота {w:.10g}° … {e:.10g}°     База {r['base']} гг.     Сетка 0,25°",10,False,muted)
+    step=str(data.get("step",.25)).replace(".",",")
+    text(33,106,f"Широта {s:.10g}° … {n:.10g}°     Долгота {w:.10g}° … {e:.10g}°     База {r['base']} гг.     Сетка {step}°",10,False,muted)
     box(33,124,529,65,'#eff6f3')
     for j,(label,value) in enumerate([('Аномалия, °C',fmt(r['mean'],True)),('Температура, °C',fmt(r['t'])),('Норма, °C',fmt(r['norm'])),('Покрытие',fmt(r['coverage'],n=2)+' %')]):
         x=45+131*j;text(x,145,label,9,False,muted);text(x,172,value,17,True,teal if j==0 else ink,limit=116)
@@ -135,7 +136,10 @@ def _render(r):
     text(33,748,'Исключённые ячейки не участвуют в среднем и норме участка. Подробности расчёта приведены в CSV.',9)
     text(33,764,f"Расчёт сохранён {r['created'][:19].replace('T',' ')} UTC. Время на оси соответствует календарным годам.",8.7,False,muted)
     box(33,780,529,1,rule)
-    if 'Open-Meteo' in data['credit']:
+    if data.get('masked'):
+        text(33,799,'CRU TS 4.09, Open Government Licence. Маска по Natural Earth. Площадь и покрытие даны по ячейкам выборки.',8,False,muted)
+        text(33,811,'https://crudata.uea.ac.uk/cru/data/hrg/cru_ts_4.09/   ·   Полная площадь прямоугольника '+fmt(r['box_area'])+' км².',8,False,muted)
+    elif 'Open-Meteo' in data['credit']:
         text(33,799,'ERA5 / Copernicus Climate Change Service, обработка Open-Meteo и «Изотерма». CC BY 4.0.',8,False,muted)
         text(33,811,'https://github.com/open-meteo/open-data    ·    https://creativecommons.org/licenses/by/4.0/',8,False,muted)
     else:text(33,799,'Происхождение загруженного файла указывает поставщик. Контрольная сумма идентифицирует версию.',8,False,muted)

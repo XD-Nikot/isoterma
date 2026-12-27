@@ -1,0 +1,1085 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Изотерма · локальный API",
+    "version": "1.2.0",
+    "description": "Замените адрес сервера на адрес программы. Для POST передавайте X-Isoterma со значением 1. Нет аутентификации пользователей, предназначено для одного компьютера."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Состояние сервиса",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets": {
+      "get": {
+        "summary": "Доступные наборы",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Datasets"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/history": {
+      "get": {
+        "summary": "Последние 80 расчётов",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations": {
+      "post": {
+        "summary": "Выполнить расчёт или вернуть сохранённый",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/local"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}": {
+      "get": {
+        "summary": "Сводка",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}/series": {
+      "get": {
+        "summary": "Ряд по годам",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Series"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}/cells": {
+      "get": {
+        "summary": "Ячейки",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cells"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}/check": {
+      "get": {
+        "summary": "Сверка с выгрузкой",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Check"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}/report.pdf": {
+      "get": {
+        "summary": "Отчёт PDF",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}/series.csv": {
+      "get": {
+        "summary": "Ряд CSV",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}/cells.csv": {
+      "get": {
+        "summary": "Ячейки CSV",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculations/{id}/bundle.zip": {
+      "get": {
+        "summary": "Комплект со всем исходным файлом",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weather/current": {
+      "post": {
+        "summary": "Запросить текущую погоду для фиксированных городов у Open-Meteo",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/local"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Weather"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "Описание API",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Ошибка запроса или сервиса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Request": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "description": "europe, moscow или SHA-256 из /datasets"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "box": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Градусы в порядке запад, юг, восток, север. Границы внутри набора, без пересечения 180°."
+          }
+        },
+        "required": [
+          "dataset",
+          "year",
+          "month",
+          "box"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "dataset": "europe",
+          "year": 2024,
+          "month": 7,
+          "box": [
+            36,
+            54,
+            39,
+            57
+          ]
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{16}$"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "box": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Градусы в порядке запад, юг, восток, север. Границы внутри набора, без пересечения 180°."
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "created_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "source_credit": {
+            "type": "string"
+          },
+          "step_deg": {
+            "type": "number"
+          },
+          "masked": {
+            "type": "boolean"
+          },
+          "base": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_data"
+            ]
+          },
+          "cells": {
+            "type": "integer"
+          },
+          "area_km2": {
+            "type": "number",
+            "description": "Площадь ячеек выборки внутри прямоугольника"
+          },
+          "box_area_km2": {
+            "type": "number"
+          },
+          "temperature_c": {
+            "type": "number",
+            "nullable": true
+          },
+          "normal_c": {
+            "type": "number",
+            "nullable": true
+          },
+          "anomaly_c": {
+            "type": "number",
+            "nullable": true
+          },
+          "valid_cells": {
+            "type": "integer"
+          },
+          "coverage_pct": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "year",
+          "month",
+          "box",
+          "dataset",
+          "created_utc",
+          "algorithm",
+          "source_name",
+          "source_credit",
+          "step_deg",
+          "masked",
+          "base",
+          "state",
+          "cells",
+          "area_km2",
+          "box_area_km2",
+          "temperature_c",
+          "normal_c",
+          "anomaly_c",
+          "valid_cells",
+          "coverage_pct"
+        ]
+      },
+      "Datasets": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "credit": {
+                  "type": "string"
+                },
+                "bounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Градусы в порядке запад, юг, восток, север. Границы внутри набора, без пересечения 180°."
+                },
+                "start": {
+                  "type": "integer",
+                  "minimum": 1900,
+                  "maximum": 2100
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 1900,
+                  "maximum": 2100
+                },
+                "months": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  }
+                },
+                "step_deg": {
+                  "type": "number"
+                },
+                "masked": {
+                  "type": "boolean"
+                },
+                "nodes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "sha256",
+                "name",
+                "credit",
+                "bounds",
+                "start",
+                "end",
+                "months",
+                "step_deg",
+                "masked",
+                "nodes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[0-9A-Fa-f]{16}$"
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1900,
+                  "maximum": 2100
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "box": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Градусы в порядке запад, юг, восток, север. Границы внутри набора, без пересечения 180°."
+                },
+                "dataset": {
+                  "type": "string"
+                },
+                "created_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "algorithm": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "year",
+                "month",
+                "box",
+                "dataset",
+                "created_utc",
+                "algorithm"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Series": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{16}$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": 1900,
+                  "maximum": 2100
+                },
+                "anomaly_c": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "valid_cells": {
+                  "type": "integer"
+                },
+                "coverage_pct": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "year",
+                "anomaly_c",
+                "valid_cells",
+                "coverage_pct"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "items"
+        ]
+      },
+      "Cells": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{16}$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lon": {
+                  "type": "number"
+                },
+                "box": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Градусы в порядке запад, юг, восток, север. Границы внутри набора, без пересечения 180°."
+                },
+                "temperature_c": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "normal_c": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "anomaly_c": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "area_km2": {
+                  "type": "number"
+                },
+                "weight_km2": {
+                  "type": "number"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "missing_years": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1900,
+                    "maximum": 2100
+                  }
+                }
+              },
+              "required": [
+                "lat",
+                "lon",
+                "box",
+                "temperature_c",
+                "normal_c",
+                "anomaly_c",
+                "area_km2",
+                "weight_km2",
+                "reason",
+                "missing_years"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "items"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "api": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "api",
+          "version"
+        ]
+      },
+      "Weather": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "fetched_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "lon": {
+                  "type": "number"
+                },
+                "lat": {
+                  "type": "number"
+                },
+                "time_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "temperature_c": {
+                  "type": "number"
+                },
+                "wind_ms": {
+                  "type": "number"
+                },
+                "precipitation_mm": {
+                  "type": "number"
+                },
+                "interval_s": {
+                  "type": "integer"
+                },
+                "weather_code": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "lon",
+                "lat",
+                "time_utc",
+                "temperature_c",
+                "wind_ms",
+                "precipitation_mm",
+                "interval_s",
+                "weather_code"
+              ]
+            }
+          }
+        },
+        "required": [
+          "provider",
+          "fetched_utc",
+          "stale",
+          "cities"
+        ]
+      },
+      "Check": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{16}$"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "checked_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tolerance_C": {
+            "type": "number"
+          },
+          "bounds": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Градусы в порядке запад, юг, восток, север. Границы внутри набора, без пересечения 180°."
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "base": {
+            "type": "string"
+          },
+          "cells": {
+            "type": "integer"
+          },
+          "valid": {
+            "type": "integer"
+          },
+          "area_km2": {
+            "type": "number"
+          },
+          "coverage_pct": {
+            "type": "number"
+          },
+          "recalculated_C": {
+            "type": "number",
+            "nullable": true
+          },
+          "difference_C": {
+            "type": "number",
+            "nullable": true
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "algorithm",
+          "source",
+          "sha256",
+          "checked_utc",
+          "tolerance_C",
+          "bounds",
+          "month",
+          "year",
+          "base",
+          "cells",
+          "valid",
+          "area_km2",
+          "coverage_pct",
+          "recalculated_C",
+          "difference_C",
+          "state"
+        ]
+      }
+    },
+    "parameters": {
+      "run": {
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{16}$"
+        }
+      },
+      "local": {
+        "in": "header",
+        "name": "X-Isoterma",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1"
+          ]
+        }
+      }
+    }
+  }
+}

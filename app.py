@@ -7,11 +7,15 @@ from urllib.parse import quote, unquote, urlsplit
 from climate import Store, MAX_FILE, VERSION, require
 from verification import files_for_run
 from reports import pdf_report, cell_csv, series_csv
+from public_api import PREFIX, serve_api
+from weather import Weather
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_HOME = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "Isoterma"
 DEMO = "ERA5 · Open-Meteo · среднее по часам UTC"
 STATIC = {"":("index.html","text/html; charset=utf-8"),"app.js":("app.js","text/javascript; charset=utf-8"),
+          "maps.js":("maps.js","text/javascript; charset=utf-8"),"maps.css":("maps.css","text/css; charset=utf-8"),
+          "geography.json":("geography.json","application/json; charset=utf-8"),
           "style.css":("style.css","text/css; charset=utf-8"),"mark.svg":("mark.svg","image/svg+xml")}
 
 
@@ -40,12 +44,18 @@ class Handler(BaseHTTPRequestHandler):
         self.server.last=time.monotonic()
         db=self.server.db
         path=urlsplit(self.path).path.lstrip("/")
+        if self.headers.get('Origin','http://'+host)!='http://'+host:
+            return self.send({"error":"Только локальный доступ."},code=403)
         if self.command=="POST":
-            if self.headers.get("X-Isoterma")!="1" or self.headers.get('Origin','http://'+host)!='http://'+host:
+            if self.headers.get("X-Isoterma")!="1":
                 return self.send({"error":"Запрос не из приложения."},code=403)
             length=int(self.headers.get("Content-Length","0"))
+            if path.startswith(PREFIX) and length>16384:
+                return self.send({"error":"Размер JSON ограничен 16 КиБ."},code=413)
             require(0<=length<=MAX_FILE, "Размер загрузки ограничен 48 МиБ.")
             data=self.rfile.read(length)
+            if path.startswith(PREFIX):
+                return serve_api(self,path,data)
             if path=="api/load":
                 name=unquote(self.headers.get("X-Filename","")).replace("\\","/").split("/")[-1]
                 require(1<=len(name)<=240 and not any(ord(x)<32 for x in name),"Недопустимое имя файла.")
@@ -59,14 +69,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.send({"ok":True})
                 threading.Thread(target=self.server.shutdown,daemon=True).start()
                 return
+        elif path.startswith(PREFIX):
+            return serve_api(self,path,None)
         elif path in STATIC:
             file,kind=STATIC[path]
             return self.send((ROOT/"static"/file).read_bytes(),kind)
+        elif path=="isoterma.epf":
+            return self.send((ROOT/"1C"/"Изотерма.epf").read_bytes(),"application/octet-stream","Изотерма.epf")
         elif path=="sample.csv":return self.send((ROOT/"data"/"sample.csv").read_bytes(),"text/csv; charset=utf-8","sample.csv")
         elif path=="api/health":return self.send(dict(status="ok",version=VERSION))
         elif path=="api/catalog":
             return self.send(dict(items=db.catalog(),default=self.server.default,version=VERSION,container=self.server.container,
-                                  river=self.server.river))
+                                  river=self.server.river,europe=self.server.europe,footprint=self.server.footprint))
         elif path=="api/history":return self.send(db.history())
         elif path=="api/ping":return self.send({"ok":True})
         elif path.startswith("api/source/"):
@@ -87,7 +101,7 @@ class Handler(BaseHTTPRequestHandler):
     def handle_call(self):
         try:self.dispatch()
         except (BrokenPipeError, ConnectionResetError):pass
-        except (ValueError,TypeError,KeyError) as exc:self.send({"error":str(exc)[:280]},code=400)
+        except (ValueError,TypeError,KeyError,RecursionError,OverflowError) as exc:self.send({"error":str(exc)[:280]},code=400)
         except Exception:
             self.server.log_error()
             self.send({"error":"Ошибка обработки файла. Проверьте формат, журнал и свободное место."},code=500)
@@ -96,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve():
     p=argparse.ArgumentParser()
-    p.add_argument("--port",type=int,default=0)
+    p.add_argument("--port",type=int)
     p.add_argument("--home",type=Path,default=DEFAULT_HOME)
     p.add_argument("--no-browser",action="store_true")
     p.add_argument("--container",action="store_true",help="Use only behind a loopback port mapping")
@@ -107,11 +121,21 @@ def serve():
     meta=db.load("moscow-era5.grib",blob,DEMO)
     require(meta["sha"]==json.loads((ROOT/"data"/"moscow-era5.json").read_text(encoding="utf8"))['sha256'],
             "Контрольная сумма встроенного набора не совпала.")
-    with ThreadingHTTPServer(("0.0.0.0" if args.container else "127.0.0.1",args.port),Handler) as srv:
+    preferred=args.port is None and not args.no_browser
+    try:
+        http=ThreadingHTTPServer(("0.0.0.0" if args.container else "127.0.0.1",8765 if preferred else (args.port or 0)),Handler)
+    except OSError:
+        if not preferred:raise
+        http=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+    with http as srv:
         srv.db=db
         srv.container=args.container
         srv.river=json.loads((ROOT/"data"/"river.json").read_text(encoding="utf-8-sig"))
         srv.default=meta["sha"]
+        srv.europe=db.load_regional(ROOT/"data")["sha"]
+        with db.connection() as con:
+            srv.footprint=con.execute("SELECT lon,lat FROM node WHERE dataset=? ORDER BY lat DESC,lon", (srv.europe,)).fetchall()
+        srv.weather=Weather(json.loads((ROOT/"static"/"geography.json").read_bytes()))
         srv.local_host="127.0.0.1:"+str(srv.server_port)
         srv.last=time.monotonic()
         def log_error():

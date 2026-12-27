@@ -71,3 +71,72 @@ class TestHTTP(unittest.TestCase):
         r=request(self.base+'api/calculate',{**self.args,'dataset':m['sha'],'box':m['bounds']})
         self.assertEqual(r['valid'],7)
         self.assertEqual(len([x for x in r['cells'] if x['reason']]),2)
+
+    def test_api_1c_roundtrip(self):
+        b=self.base+'api/v1/'
+        self.assertEqual(request(b+'health')['api'],'v1')
+        spec=request(b+'openapi.json')
+        self.assertEqual(spec['openapi'],'3.0.3')
+        self.assertEqual(request(self.base+'isoterma.epf'),(ROOT/'1C'/'Изотерма.epf').read_bytes())
+        items={d['id']:d for d in request(b+'datasets')['items']}
+        self.assertEqual(items['europe']['nodes'],2579)
+        self.assertEqual(items['moscow']['sha256'],self.sha)
+        args=dict(dataset='europe',year=2024,month=7,box=[36,54,39,57])
+        headers={'Content-Type':'application/json; charset=utf-8'}
+        r=request(b+'calculations',args,headers)
+        self.assertAlmostEqual(r['anomaly_c'],1.7986735323)
+        self.assertEqual((r['state'],r['valid_cells'],r['step_deg']),('ok',36,.5))
+        self.assertEqual(request(b+'calculations',{**args,'dataset':items['europe']['sha256']},headers),r)
+        url=b+'calculations/'+r['id']
+        self.assertEqual(request(url),r)
+        self.assertEqual(len(request(url+'/cells')['items']),36)
+        self.assertEqual(len(request(url+'/series')['items']),34)
+        self.assertEqual(request(url+'/check')['state'],'ok')
+        self.assertTrue(request(url+'/report.pdf').startswith(b'%PDF-'))
+        self.assertIn(r['id'],[row['id'] for row in request(b+'history')['items']])
+        with zipfile.ZipFile(io.BytesIO(request(url+'/bundle.zip'))) as z:
+            self.assertEqual(z.read('input.csv'),(ROOT/'data'/'europe-russia.csv').read_bytes())
+            for name in ['cells.csv','series.csv']:
+                self.assertEqual(z.read(name),request(url+'/'+name))
+
+    def test_api_errors(self):
+        b=self.base+'api/v1/'
+        c=b+'calculations'
+        headers={'Content-Type':'application/json'}
+        for url,data,h,status in [
+                (c,None,{},405),(c,self.args,{},415),(c,b'[]',headers,400),
+                (c,self.args,dict(headers,Origin='https://example.org'),403),
+                (c,self.args,dict(headers,**{'X-Isoterma':'0'}),403),
+                (c,b'0'*16385,headers,413),(c,{**self.args,'dataset':'unknown'},headers,404),
+                (c,{**self.args,'year':True},headers,400),(c,{**self.args,'box':[37,55,38]},headers,400),
+                (c,{**self.args,'box':[37,55,38,float('nan')]},headers,400),
+                (c,{**self.args,'dataset':'europe','box':[21,65,21.1,65.1]},headers,400),
+                (c+'/0000000000000000',None,{},404),(b+'weather/current',{'url':'elsewhere'},headers,400)]:
+            with self.subTest(url=url,code=status),self.assertRaises(HTTPError) as exc:request(url,data,h)
+            self.assertEqual(exc.exception.code,status)
+            self.assertIn('error',json.loads(exc.exception.read()))
+            exc.exception.close()
+
+    def test_api_no_data(self):
+        data=request(self.base+'api/load',request(self.base+'sample.csv'),{'X-Filename':'sample.csv'})
+        r=request(self.base+'api/v1/calculations',dict(dataset=data['sha'],year=2023,month=7,
+                  box=data['bounds']),{'Content-Type':'application/json'})
+        self.assertEqual((r['state'],r['anomaly_c'],r['valid_cells']),('no_data',None,0))
+
+    def test_europe_domain(self):
+        cat=request(self.base+'api/catalog')
+        meta=next(d for d in cat['items'] if d['sha']==cat['europe'])
+        self.assertEqual(meta['count'],1052232)
+        self.assertEqual(len(cat['footprint']),meta['nodes'])
+        r=request(self.base+'api/calculate',dict(dataset=meta['sha'],year=2024,month=7,box=meta['bounds']))
+        self.assertEqual(len(r['cells']),2579)
+        self.assertEqual(r['valid'],len(r['cells']))
+        self.assertAlmostEqual(r['mean'],1.26094249455)
+        self.assertAlmostEqual(r['area'],4038645.21154883)
+        self.assertAlmostEqual(r['coverage'],100)
+        self.assertGreater(r['box_area'],r['area'])
+        for x,y in [(20.5,54.7),(33.1,68.97),(47.5,42.98),(37.6,55.75),(56.25,58),(64,67.5)]:
+            self.assertTrue(any(abs(c['lat']-y)<=.25 and abs(c['lon']-x)<=.25 for c in r['cells']),(x,y))
+        for cell in r['cells']:
+            self.assertEqual(cell['rect'],[cell['lon']-.25,cell['lat']-.25,cell['lon']+.25,cell['lat']+.25])
+        self.assertEqual(request(self.base+'api/result/'+r['id']+'.check')['state'],'ok')

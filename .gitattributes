@@ -1,0 +1,3 @@
+# The regional data checksum must be identical on all platforms.
+data/europe-russia.csv -text
+1C/*.epf binary

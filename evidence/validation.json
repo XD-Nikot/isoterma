@@ -1,6 +1,6 @@
 {
   "source": "f3cf3103cd90c061c67f657a9af7e2404f858dd7b5257670b77ffcae12f5be8e",
-  "load_s": 0.4193875000019034,
+  "load_s": 0.3536353000017698,
   "initial_counts": [
     1,
     25,
@@ -46,7 +46,7 @@
   ],
   "n": 408,
   "max_abs_base_sum_C": 4.973799150320701e-14,
-  "db_bytes": 4038656,
+  "db_bytes": 4087808,
   "integrity": [
     [
       "ok"
@@ -62,5 +62,5 @@
   "psutil": "7.2.2",
   "ram_bytes": 16421961728,
   "os": "Windows-10-10.0.19045-SP0",
-  "program": "1.1.0"
+  "program": "1.2.0"
 }

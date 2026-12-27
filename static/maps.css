@@ -1,0 +1,81 @@
+/* Regional weather map and the area-selection dialog */
+.bar{gap:clamp(18px,3vw,52px)}nav{gap:clamp(12px,2vw,30px)}nav button{white-space:nowrap}
+.filters .primary i{color:inherit}
+.switch,.switch button,.pickBar,.geoTools,.mapFooter,.layerList button,.obsRow{display:flex;align-items:center}
+.switch{background:#e4ecea;padding:4px;border-radius:11px;gap:3px}
+.switch button{color:#45635e;gap:7px;padding:0 15px;min-height:34px;border-radius:8px;font-size:14px;justify-content:center;white-space:nowrap}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #233e3a1f;color:#075e50;font-weight:600}
+#archiveControls .select select{max-width:300px}
+#archiveControls .period select{max-width:135px}
+#liveControls{justify-content:space-between;min-height:41px}#liveControls p{margin:0}
+.weatherLayout,.pickLayout,.apiGrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.weatherLayout{min-height:clamp(570px,68vh,865px)}
+.atlas{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.geo{flex:1;position:relative;overflow:hidden;isolation:isolate;background:#dcebea}
+.geo canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+.geo.draw canvas{cursor:crosshair}.geo.dragging canvas{cursor:grabbing}
+.geoTools{position:absolute;right:14px;top:16px;background:white;border:1px solid #22494324;border-radius:10px;box-shadow:0 2px 9px #21444018;flex-direction:column;overflow:hidden}
+.geoTools button{height:37px;width:37px;font-size:23px;line-height:1;display:grid;place-items:center}
+.geoTools button+button{border-top:1px solid var(--line)}
+.geoTools button:hover{background:#edf7f3}
+.geoKey{position:absolute;left:17px;bottom:15px;width:min(276px,80%);padding:11px 14px 8px;background:#fffffff5;box-shadow:0 2px 12px #34514221;border:1px solid #ffffffc7;border-radius:11px;pointer-events:none}
+.geoKey strong{display:block;font-size:12px;font-weight:600;color:#24433f}
+#ticks{display:flex;justify-content:space-between;font-size:11px;color:#475e59}
+#spectrum{height:9px;border-radius:4px;margin:8px 0 4px}
+.cityHint{position:absolute;padding:8px 12px;border-radius:8px;pointer-events:none;background:#102f31ef;color:white;font-size:13px;max-width:95%}
+.mapFooter,.obsRow,.pickBar{justify-content:space-between;gap:8px}
+.mapFooter{color:#5b716e;font-size:12px;padding:11px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.inspector{padding:21px;display:flex;flex-direction:column;min-width:0}
+.layerList{margin-top:13px;display:grid;gap:5px}
+.layerList button{font-size:14px;gap:11px;min-height:38px;text-align:left;padding:7px 10px;border-radius:8px}
+.layerList button span{width:15px;height:15px;border-radius:50%;border:1px solid #b5c6c2;background:#fff;flex-shrink:0}
+.layerList button:hover{background:#f4f7f7}
+.layerList button[aria-pressed=true]{color:#086452;background:#e7f4ee;font-weight:600}
+.layerList button[aria-pressed=true] span{border:4px solid var(--active)}
+.station{border-top:1px solid var(--line);margin:17px 0;padding-top:14px}
+.station label{display:block;font-size:13px;margin-bottom:6px;color:#4a6865}
+.station select{background:white;color:var(--ink);width:100%;border:1px solid #ccd8d6;padding:7px 9px;border-radius:8px;min-height:38px;font-size:14px}
+#observation{padding:0 2px 14px}
+#observation h2{overflow-wrap:anywhere}
+#observation p,#mapSource,#liveCredit,#analysisLink p{font-size:12px}
+#observation strong{display:block;font-weight:600;font-size:32px;letter-spacing:-.8px;margin:8px 0;color:#086654}
+.obsRow{padding:6px 0;font-size:13px}.obsRow span{color:#586e6c}.obsRow b{font-weight:600}
+#analysisLink,#liveCredit{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+#analysisLink p{margin:0 0 10px}#analysisLink button,.boundsPanel .btn{width:100%}
+#mapSource{margin-top:13px}#liveCredit a{text-decoration:underline}
+#pageCells{justify-content:flex-end;border-top:1px solid var(--line);padding:10px 16px;font-size:13px}
+#region{width:min(1120px,96vw);padding:22px 25px;max-height:94dvh}
+#boundsForm>.cap{margin-bottom:14px}#boundsForm h2{font-size:22px}
+.pickLayout{grid-template-columns:minmax(0,1fr) 280px;gap:24px}
+.pickBar{margin-bottom:12px}.pickBar .switch button{padding:0 11px;font-size:13px}
+#pickGeo{border-radius:10px;border:1px solid #b7cbca;height:clamp(300px,53vh,610px)}
+#drawHelp{font-size:12px;margin:7px 0 0}
+#limits{margin-top:0}#limits,#pickSummary{font-size:13px}
+.inputs{margin:17px 0 12px}.inputs label{min-width:0}.inputs input{padding:9px 7px;font-size:14px}
+#presets{gap:6px}#presets button{font-size:12px}
+.apiGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.apiGrid .info{min-width:0;margin:0}.apiGrid pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.apiGrid .actions{flex-wrap:wrap}.apiGrid .btn{max-width:100%}#apiURL{overflow-wrap:anywhere}
+@media(max-width:1160px){.online{display:none}.weatherLayout{grid-template-columns:minmax(0,1fr) 275px}.inspector{padding:16px}.bar{gap:18px}}
+@media(max-width:940px){nav button{font-size:14px;gap:5px}nav button i{display:none}.brand{font-size:18px}.weatherLayout{grid-template-columns:minmax(0,1fr) 245px;gap:12px}.layerList button{font-size:13px;padding:6px;gap:6px}.pickLayout{grid-template-columns:minmax(0,1fr) 250px;gap:14px}#region{padding:18px}.apiGrid{grid-template-columns:100%}}
+@media(max-width:760px){
+ .weatherLayout{grid-template-columns:100%}#weatherGeo{min-height:clamp(385px,63vh,575px)}.mapFooter span+span{display:none}
+ .pickLayout{grid-template-columns:100%;gap:6px}#pickGeo{height:clamp(205px,33vh,420px)}
+ .geoTools{right:8px;top:10px}.geoTools button{width:34px;height:34px}
+ .geoKey{bottom:9px;left:10px;width:218px;padding:8px 11px}
+ #weather .section-title{margin-bottom:12px}.bar{gap:8px}nav{gap:8px}.brand{gap:6px}.right{gap:5px}
+ .boundsPanel .inputs{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}.inputs input{padding:8px 4px}
+ #pickSummary,#limits{margin:7px 0}#presets .mini{min-height:30px}
+ .inspector h2{font-size:17px}.layerList{grid-template-columns:repeat(3,1fr)}
+ .inspector>h2{display:none}.layerList{margin:0}.station{margin:9px 0}
+}
+@media(max-width:670px){
+ .bar{gap:0}nav{gap:4px}nav button{font-size:clamp(11px,3.3vw,14px);padding-inline:0}
+ #archiveControls>.select,#archiveControls .period{width:100%}#archiveControls .period label{flex:1}
+ #weatherArea{flex:1}#weather .switch{width:100%}#weather .switch button{flex:1;padding:0 7px;font-size:13px}
+ #region{padding:12px}#boundsForm>.cap{margin-bottom:8px}#boundsForm h2{font-size:19px}
+ .pickBar .switch button{font-size:12px;padding:0 7px}.pickBar .mini{font-size:11px;padding:0 6px}.pickBar{gap:4px}
+ .layerList button{justify-content:center;text-align:center;font-size:12px;border:1px solid var(--line);padding:5px 4px;overflow-wrap:anywhere}
+ .layerList button span{display:none}.boundsPanel .inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #drawHelp{line-height:1.3;font-size:11px}.apiGrid .info{padding:15px}.apiGrid .btn{font-size:12px}
+}

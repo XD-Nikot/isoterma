@@ -1,0 +1,52 @@
+{
+  "id": "1A6BA032D917F025",
+  "created_utc": "2026-12-27T16:38:21.058122+00:00",
+  "algorithm": "1.2.0",
+  "dataset": "1e0bd2c7095283e8c9c794fd8b106d34461717cc74ccdd7e879e538d0425dd51",
+  "source_name": "europe-russia.csv",
+  "source_credit": "CRU TS 4.09 · Climatic Research Unit (University of East Anglia) and Met Office",
+  "step_deg": 0.5,
+  "masked": true,
+  "year": 2024,
+  "month": 7,
+  "box": [
+    20.0,
+    41.0,
+    69.0,
+    82.0
+  ],
+  "base": "1991–2020",
+  "state": "ok",
+  "cells": 2579,
+  "valid_cells": 2579,
+  "area_km2": 4038645.2115488285,
+  "box_area_km2": 11601305.154218148,
+  "temperature_c": 19.738777700786454,
+  "normal_c": 18.47783520623783,
+  "anomaly_c": 1.2609424945486254,
+  "coverage_pct": 100.0,
+  "check": {
+    "run_id": "1A6BA032D917F025",
+    "algorithm": "1.2.0",
+    "source": "europe-russia.csv",
+    "sha256": "1e0bd2c7095283e8c9c794fd8b106d34461717cc74ccdd7e879e538d0425dd51",
+    "checked_utc": "2026-12-27T16:39:01.087232+00:00",
+    "tolerance_C": 1e-06,
+    "bounds": [
+      20.0,
+      41.0,
+      69.0,
+      82.0
+    ],
+    "month": 7,
+    "year": 2024,
+    "base": "1991–2020",
+    "cells": 2579,
+    "valid": 2579,
+    "area_km2": 4038645.2115488285,
+    "coverage_pct": 100.0,
+    "recalculated_C": 1.2609424945486254,
+    "difference_C": 0.0,
+    "state": "ok"
+  }
+}

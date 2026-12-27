@@ -4,6 +4,7 @@
 !static/**
 !tools/**
 !data/**
+!1C/**
 !tests/**
 **/__pycache__/**
 **/*.pyc

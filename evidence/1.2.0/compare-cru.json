@@ -1,0 +1,12 @@
+{
+  "source": "https://crudata.uea.ac.uk/cru/data/hrg/cru_ts_4.09/cruts.2503051245.v4.09/tmp/cru_ts4.09.2021.2024.tmp.dat.nc.gz",
+  "netcdf_gz_sha256": "3b364cbb93894ff486264ee0736c1f321994847557c5501fbc9efc9f8a38f95e",
+  "csv_sha256": "1e0bd2c7095283e8c9c794fd8b106d34461717cc74ccdd7e879e538d0425dd51",
+  "variable": "tmp",
+  "first": "2021-01",
+  "last": "2024-12",
+  "nodes": 2579,
+  "points": 123792,
+  "max_abs_difference_c": 1.1444091789769573e-06,
+  "differences_at_0_1_c": 0
+}

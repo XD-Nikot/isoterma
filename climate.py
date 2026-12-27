@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 STEP = 0.25
 RADIUS = 6371.0
 FIRST, LAST = 1991, 2020
@@ -167,18 +167,25 @@ def select_box(meta,coords):
 def calculate(meta,data,year,month,box):
     w,s,e,n=select_box(meta,box)
     require(meta['start']<=year<=meta['end'] and 1<=month<=12,"Месяц или год вне интервала.")
-    total=area(w,s,e,n)
+    box_area=area(w,s,e,n)
+    half=meta.get("step",STEP)/2
+    # The regional dataset is a sparse land grid. Its rows include NULL observations.
+    domain={(lat,lon) for _,_,lat,lon in data} if meta.get("masked") else None
     nodes=[]
     for lat in meta['lat']:
         for lon in meta['lon']:
-            rect=[max(w,lon-STEP/2),max(s,lat-STEP/2),min(e,lon+STEP/2),min(n,lat+STEP/2)]
+            if domain is not None and (lat,lon) not in domain:continue
+            rect=[max(w,lon-half),max(s,lat-half),min(e,lon+half),min(n,lat+half)]
             a=area(*rect)
             if a<=0:continue
             base=[data.get((y,month,lat,lon)) for y in YEARS]
             miss=[y for y,v in zip(YEARS,base) if v is None]
             norm=None if miss else math.fsum(base)/len(YEARS)
             nodes.append(dict(lat=lat,lon=lon,rect=rect,area=a,norm=norm,missing=miss))
-    require(nodes and math.isclose(math.fsum(c['area'] for c in nodes),total,rel_tol=1e-8),
+    require(nodes,"Участок не пересекает ячейки набора. Выберите область на цветном слое карты.")
+    covered=math.fsum(c['area'] for c in nodes)
+    total=covered if domain is not None else box_area
+    require(total<=box_area*(1+1e-8) and math.isclose(covered,total,rel_tol=1e-8),
             "Ошибка геометрии. Проверьте границы поля.")
     series=[]
     for y in range(meta['start'],meta['end']+1):
@@ -199,7 +206,7 @@ def calculate(meta,data,year,month,box):
     means={k:weighted((c['area'],c[k]) for c in valid)[0] for k in ('t','norm')}
     pick=series[year-meta['start']]
     return dict(algorithm=VERSION,box=[w,s,e,n],year=year,month=month,cells=nodes,series=series,
-                area=total,mean=pick['value'],coverage=pick['coverage'],valid=pick['count'],
+                area=total,box_area=box_area,mean=pick['value'],coverage=pick['coverage'],valid=pick['count'],
                 source=meta,base=BASE,**means)
 
 
@@ -269,6 +276,39 @@ class Store:
                            ((ids[la,lo],y,m,v) for (y,m,la,lo),v in values.items()))
         return meta
 
+    def load_regional(self,folder):
+        """Load only the shipped, checksum-verified wide CSV. Do not infer a sparse grid on uploads."""
+        path=Path(folder)/"europe-russia.csv"
+        info=json.loads(path.with_suffix(".json").read_bytes())
+        blob=path.read_bytes()
+        sha=hashlib.sha256(blob).hexdigest()
+        require(sha==info["sha256"],"Изменилась контрольная сумма набора CRU TS.")
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            old=db.execute("SELECT meta FROM dataset WHERE sha=?",(sha,)).fetchone()
+            if old:return json.loads(old[0])
+            dates=[(y,m) for y in range(1991,2025) for m in range(1,13)]
+            rows=csv.reader(io.TextIOWrapper(io.BytesIO(blob),encoding="utf8"),delimiter=";")
+            require(next(rows)==["lat","lon"]+[f"{y}-{m:02}" for y,m in dates],"Неверные даты CRU TS.")
+            coords=[(float(row[0]),float(row[1])) for row in rows]
+            require(len(coords)==len(set(coords))==info["nodes"],"Неверные координаты CRU TS.")
+            x=sorted({lon for lat,lon in coords})
+            y=sorted({lat for lat,lon in coords},reverse=True)
+            meta=dict(sha=sha,name=path.name,credit=info["credit"],step=.5,masked=True,unit="C",
+                      count=len(coords)*len(dates),empty=info["missing"],nodes=len(coords),
+                      start=1991,end=2024,months=list(range(1,13)),last_month=12,dates=len(dates),
+                      lat=y,lon=x,nx=len(x),ny=len(y),added=stamp(),
+                      bounds=[x[0]-.25,y[-1]-.25,x[-1]+.25,y[0]+.25])
+            db.execute("INSERT INTO dataset VALUES (?,?,?,?)",(sha,json.dumps(meta),blob,meta["added"]))
+            rows=csv.reader(io.TextIOWrapper(io.BytesIO(blob),encoding="utf8"),delimiter=";")
+            next(rows)
+            for (lat,lon), row in zip(coords,rows,strict=True):
+                node=db.execute("INSERT INTO node(dataset,lat,lon) VALUES(?,?,?)",(sha,lat,lon)).lastrowid
+                db.executemany("INSERT INTO observation VALUES(?,?,?,?)",
+                               ((node,yr,mo,float(t) if t else None)
+                                for (yr,mo),t in zip(dates,row[2:],strict=True)))
+            return meta
+
     def catalog(self):
         with self.connection() as db:
             return [json.loads(m) for m, in db.execute("SELECT meta FROM dataset ORDER BY added DESC")]
@@ -306,10 +346,11 @@ class Store:
                 return json.loads(prev[0])
             old=cached()
             if old is not None:return old
+            half=meta.get("step",STEP)/2
             values={(y,month,lat,lon):v for y,lat,lon,v in db.execute("""
               SELECT o.year,n.lat,n.lon,o.temp_c FROM node n JOIN observation o ON o.node_id=n.id
               WHERE n.dataset=? AND o.month=? AND n.lat>? AND n.lat<? AND n.lon>? AND n.lon<?""",
-              (sha,month,box[1]-STEP/2,box[3]+STEP/2,box[0]-STEP/2,box[2]+STEP/2))}
+              (sha,month,box[1]-half,box[3]+half,box[0]-half,box[2]+half))}
             out=calculate(meta,values,year,month,box)
             out.update(id=identifier,created=stamp())
             db.execute("INSERT OR IGNORE INTO run VALUES (?,?,?,?,?,?,?,?)",

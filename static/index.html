@@ -1,14 +1,41 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="mark.svg"><title>Изотерма · Анализ климата</title><link rel="stylesheet" href="style.css">
+<link rel="icon" href="mark.svg"><title>Изотерма · Анализ климата</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="maps.css">
 </head><body>
 <header><div class="shell bar">
 <b class="brand"><img src="mark.svg" width="37" height="37" alt="">Изотерма</b>
-<nav><button data-view="analysis" class="on"><i data-icon="chart"></i>Анализ</button><button data-view="datasets"><i data-icon="data"></i>Данные</button><button data-view="history"><i data-icon="history"></i>История</button></nav>
+<nav><button data-view="weather" class="on"><i data-icon="sky"></i>Погода</button><button data-view="analysis"><i data-icon="chart"></i>Анализ</button><button data-view="datasets"><i data-icon="data"></i>Данные</button><button data-view="history"><i data-icon="history"></i>История</button><button data-view="integration"><i data-icon="plug"></i>API и 1С</button></nav>
 <div class="right"><span class="online"><i></i>Локальный режим</span><button id="help" class="plain" title="Как пользоваться" aria-label="Справка"><i data-icon="help"></i></button><button id="stop" class="plain" title="Завершить работу" aria-label="Завершить работу"><i data-icon="power"></i></button></div>
 </div></header>
 <main class="shell">
-<section id="analysis">
+<section id="weather">
+<div class="section-title"><div><h1>Карта погоды</h1><p id="weatherCaption">Европейская часть России</p></div>
+<div class="switch" aria-label="Режим погоды"><button id="archiveMode" aria-pressed="true">Архив по месяцам</button><button id="liveMode" aria-pressed="false" title="Загрузить данные Open-Meteo по городам"><i data-icon="sky"></i>Сейчас</button></div></div>
+<div id="archiveControls" class="filters">
+<label class="select"><i data-icon="data"></i><select id="weatherSource" aria-label="Источник погоды"></select></label>
+<div class="period"><button id="backMonth" aria-label="Предыдущий месяц"><i data-icon="left"></i></button><label class="select"><select id="weatherMonth" aria-label="Месяц на карте"></select></label><label class="select"><select id="weatherYear" aria-label="Год на карте"></select></label><button id="forwardMonth" aria-label="Следующий месяц"><i data-icon="right"></i></button></div>
+<button class="btn primary" id="weatherArea"><i data-icon="bounds"></i>Выбрать участок</button>
+<button class="btn" id="whole" hidden>Вся область</button>
+</div>
+<div class="filters" id="liveControls" hidden><p id="liveStatus" role="status"></p><button class="btn" id="liveReload"><i data-icon="reset"></i>Обновить</button></div>
+<div class="weatherLayout">
+<article class="card atlas">
+<div class="geo" id="weatherGeo"><canvas id="weatherMap" tabindex="0" aria-label="Карта. Масштаб меняется кнопками плюс и минус, перемещение стрелками. Для выбора точки нажмите на карту или выберите город."></canvas>
+<div class="geoTools"><button data-zoom="1.4" aria-label="Приблизить">+</button><button data-zoom="0.7142857143" aria-label="Отдалить">−</button><button data-zoom="fit" title="Весь охват" aria-label="Весь охват"><i data-icon="fit"></i></button></div>
+<div class="geoKey"><strong id="scaleName"></strong><div id="spectrum"></div><div id="ticks"></div></div>
+<div class="cityHint" id="geoHint" hidden></div></div>
+<div class="mapFooter"><span id="mapInstructions">Нажмите на карту для просмотра значений</span><span>Карта · Natural Earth</span></div>
+</article>
+<aside class="card inspector">
+<h2>Слой карты</h2>
+<div class="layerList" id="mapLayers"></div>
+<div class="station"><label for="city">Перейти к городу</label><select id="city"></select></div>
+<div id="observation" aria-live="polite"></div>
+<div id="analysisLink"><p id="archiveBrief"></p><button class="btn primary" id="toAnalysis">Перейти к анализу<i data-icon="right"></i></button></div>
+<p id="liveCredit" hidden>Модельные данные <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · CC BY 4.0. Время указано по UTC.</p>
+</aside></div>
+<p id="mapSource"></p></section>
+<section id="analysis" hidden>
 <div class="section-title"><div><h1>Температурные аномалии</h1><p>Воздух на высоте 2 м <span class="middot">·</span> Норма за 1991–2020 гг.</p></div>
 <div class="actions"><button class="btn verify" id="verify"><i data-icon="check"></i>Проверить</button><a class="btn" id="csv"><i data-icon="sheet"></i>Таблица CSV</a><a class="btn primary" id="pdf"><i data-icon="download"></i>Скачать PDF</a></div></div>
 <div class="filters">
@@ -30,6 +57,7 @@
 </div>
 <article class="card details"><div class="cap"><div><h2>Данные по ячейкам <small id="badge"></small></h2><p id="cellNote">Выберите ячейку на карте или в таблице</p></div><div class="actions"><button class="mini" id="clear" hidden>Все ячейки</button><label class="check"><input type="checkbox" id="missingOnly">Только пропуски</label></div></div>
 <div class="scroll"><table><thead><tr><th>Широта</th><th>Долгота</th><th>Температура, °C</th><th>Норма, °C</th><th>Аномалия, °C</th><th>Площадь, км²</th><th>Вес, км²</th><th>Лет в базе</th><th>Статус</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pageCells" class="actions" hidden><button class="mini" id="pageBack">Назад</button><span id="pageNo"></span><button class="mini" id="pageNext">Далее</button></div>
 </article>
 <div class="provenance" id="meta"></div></section>
 <section id="datasets" hidden><div class="section-title"><div><h1>Наборы данных</h1><p>Исходные файлы хранятся на этом компьютере.</p></div><label class="btn primary upload"><i data-icon="upload"></i>Загрузить файл<input id="file" type="file" accept=".csv,.grib,.grb,.grib1,.grib2,.grb2"></label></div>
@@ -40,18 +68,40 @@
 1991;7;55.75;37.5;291.15;K</pre><p>Ограничения локальной версии — 48 МиБ, 4 096 узлов, до 180 узлов по оси и 2 млн значений. Выгрузка отчёта отличается от входной таблицы.</p>
 <a class="btn" id="sample"><i data-icon="download"></i>Скачать пример CSV с пропусками</a></article></section>
 <section id="history" hidden><div class="section-title"><div><h1>История расчётов</h1><p>Последние 80 уникальных расчётов за всё время. Повторная выборка открывает сохранённый результат.</p></div></div><div class="card library" id="log"></div></section>
+<section id="integration" hidden>
+<div class="section-title"><div><h1>API и 1С</h1><p>Локальный обмен с «Изотермой» по HTTP</p></div><a class="btn" href="api/v1/openapi.json" download="isoterma-openapi.json"><i data-icon="download"></i>OpenAPI 3.0</a></div>
+<div class="apiGrid">
+<article class="card info"><h2>Подключение к 1С</h2>
+<p>Откройте внешнюю обработку через «Файл → Открыть» в тестовой базе. Введите порт <b id="apiPort"></b> и нажмите «Проверить связь».</p>
+<a class="btn primary" href="isoterma.epf"><i data-icon="download"></i>Скачать обработку .epf</a>
+<p>Для сводки по выбранному участку скопируйте номер в поле «Номер расчёта» и нажмите «По номеру».</p>
+<button class="btn" id="copyId"></button>
+<p>Пока идёт обмен, оставьте программу открытой. Серверный код 1С и «Изотерма» должны работать на одном компьютере. Обработка не меняет документы базы.</p></article>
+<article class="card info"><h2>Запрос по текущему участку</h2><p>Адрес API для этого сеанса</p><code id="apiURL"></code>
+<pre id="apiRequest"></pre><div class="actions"><button class="btn" id="copyRequest">Копировать JSON</button><a class="btn" id="resultJSON" target="_blank" rel="noopener">Ответ API</a></div>
+<p><a href="api/v1/datasets" target="_blank" rel="noopener">Наборы данных</a> · <a href="api/v1/history" target="_blank" rel="noopener">История расчётов</a></p>
+<p>Координаты <code>box</code> идут в порядке «запад, юг, восток, север». Для повторяемого расчёта используется SHA-256 набора.</p></article>
+</div></section>
 <footer><span>Изотерма · <span id="version"></span></span><span id="credits"></span></footer>
 </main>
-<dialog id="region"><form id="boundsForm"><div class="cap"><h2>Границы участка</h2><button type="button" class="exit" aria-label="Закрыть">×</button></div><p id="limits"></p><div id="presets" class="actions"></div>
+<dialog id="region"><form id="boundsForm"><div class="cap"><h2>Границы участка</h2><button type="button" class="exit" aria-label="Закрыть">×</button></div>
+<div class="pickLayout">
+<div><div class="pickBar"><div class="switch"><button type="button" id="drawMode" aria-pressed="true">Выделить</button><button type="button" id="panMode" aria-pressed="false">Сдвинуть карту</button></div><button class="mini" id="fitBox" type="button">К участку</button></div>
+<div id="pickGeo" class="geo"><canvas id="pickMap" tabindex="0" aria-label="Выделите прямоугольник или введите координаты в поля"></canvas>
+<div class="geoTools"><button type="button" data-zoom="1.4" aria-label="Приблизить участок">+</button><button type="button" data-zoom="0.7142857143" aria-label="Отдалить участок">−</button><button type="button" data-zoom="fit" aria-label="Все границы" title="Все границы"><i data-icon="fit"></i></button></div>
+</div><p class="hint" id="drawHelp">Протяните от одного угла до противоположного или нажмите по двум углам. Потяните за маркер, чтобы изменить границу.</p></div>
+<div class="boundsPanel"><p id="limits"></p><div id="presets" class="actions"></div>
 <div class="inputs"><label>Запад, °<input type="number" step="any" required id="west"></label><label>Восток, °<input type="number" step="any" required id="east"></label><label>Юг, °<input type="number" step="any" required id="south"></label><label>Север, °<input type="number" step="any" required id="north"></label></div>
-<p>Веса ячеек пересчитываются для новой границы. Для западной долготы и южной широты используйте отрицательные числа.</p>
-<div role="alert" id="invalid"></div><button class="btn primary" type="submit">Применить границы</button></form></dialog>
+<p id="pickSummary"></p>
+<div role="alert" id="invalid"></div><button class="btn primary" type="submit">Применить границы</button></div></div></form></dialog>
 <dialog id="proof"><div class="cap"><h2>Проверка сводки</h2><button class="exit" aria-label="Закрыть">×</button></div>
 <p id="proofRun"></p><div id="proofBody"></div>
 <p>Среднее повторно вычислено из температур и норм в CSV. Допуск составляет 0,000001 °C. Сверены ряд, площади и контрольная сумма исходного файла.</p>
 <a class="btn primary" id="archive"><i data-icon="download"></i>Скачать комплект ZIP</a>
 <p>В архив входят PDF, две таблицы, протокол проверки и полная копия входного файла со всеми месяцами и узлами.</p></dialog>
 <dialog id="guide"><div class="cap"><h2>Как читать сводку</h2><button class="exit" aria-label="Закрыть">×</button></div>
+<p>В «Погоде» выберите месячный слой, увеличьте карту и выделите прямоугольник кнопкой «Выбрать участок». В региональном архиве учитываются только ячейки суши из выборки CRU TS. Точность границы ограничена шагом сетки 0,5°.</p>
+<p>Кнопка «Сейчас» запрашивает погоду для фиксированных городов у Open-Meteo через интернет. Архив доступен без сети. Для воспроизведения примера по Москве выберите набор ERA5.</p>
 <p>Выберите файл, участок и месяц. Столбцы показывают средние отклонения за этот же календарный месяц в разные годы. Нажмите на столбец, чтобы изменить год на карте.</p>
 <p>В каждой ячейке из температуры месяца вычитается среднее за 1991–2020 гг. Для нормы нужны 30 значений. Ячейка с неполной базой или без текущего наблюдения отображается штриховкой и не учитывается в среднем по территории.</p>
 <p>Вес пригодной ячейки равен площади пересечения с участком. Для исключённой ячейки вес равен нулю. Покрытие показывает долю площади, по которой рассчитан показатель. На карте используются линейные оси широты и долготы. Цвет насыщается при ±4 °C. Схема реки Москвы дана для ориентира.</p>
@@ -59,4 +109,4 @@
 <p>Демонстрационный GRIB составлен из почасовых полей ERA5 через Open-Meteo. Вкладка «Данные» позволяет скачать исходный файл или добавить собственный.</p></dialog>
 <dialog id="quit"><h2>Завершить работу?</h2><p>Файлы и расчёты останутся на компьютере. Для нового сеанса откройте программу ещё раз.</p><div class="actions"><button class="btn exit">Отмена</button><button class="btn primary" id="confirmStop">Завершить</button></div></dialog>
 <div id="tooltip" hidden></div><div id="toast" hidden role="alert"></div><div id="busy" role="status">Открываем данные…</div>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script><script src="maps.js"></script></body></html>

@@ -1,6 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ sky:'M8 13a5 5 0 1 1 9-3M11 1v2M3 5l2 2M19 5l-2 2M1 12h2M7 21a4 4 0 1 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 1 1 0 7Z',
+ plug:'M8 3H4v18h4M16 3h4v18h-4M8 12h8M12 8l4 4-4 4',
+ fit:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
+ bounds:'M4 4H20V20H4ZM2 2H6V6H2ZM18 18H22V22H18Z',
  data:'M4 5C4 1 20 1 20 5S4 9 4 5V19C4 23 20 23 20 19V5M4 12C4 16 20 16 20 12',
  chart:'M4 4V20H21M9 15V11M14 15V5M19 15V9',
  history:'M3 11A9 9 0 1 1 5 18M3 5V11H9M12 7V12L15 14',
@@ -29,6 +33,8 @@ const color=x=>x==null?'':x>0?'positive':x<0?'negative':'';
 let cat,r,chosen=null,labels=true,timer,locked=false,alive=true;
 const source=sha=>cat.items.find(m=>m.sha===sha);
 const demo=m=>m.sha===cat.default;
+const europe=m=>m.sha===cat.europe;
+const titleFor=m=>europe(m)?'Европейская часть России':demo(m)?'Москва · ERA5':m.name;
 function alertText(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,6500)}
 async function api(url,data,file){
  const req=data===undefined?{}:{method:'POST',headers:{'X-Isoterma':'1',...(file?{'X-Filename':encodeURIComponent(file)}:{'Content-Type':'application/json'})},body:file?data:JSON.stringify(data)};
@@ -48,15 +54,17 @@ function show(view){
   const active=b.dataset.view===view;$(b.dataset.view).hidden=!active;b.classList.toggle('on',active);
  }
  if(view==='analysis'&&r)plots();
+ if(view==='weather'&&r)weatherView();
+ if(view==='integration'&&r)integrationView();
  window.scrollTo(0,0);
 }
 async function catalog(){
  cat=await api('api/catalog');
- $('source').innerHTML=cat.items.map(m=>opt(m.sha,demo(m)?'ERA5 · Open-Meteo':m.name)).join('');
+ $('weatherSource').innerHTML=$('source').innerHTML=cat.items.map(m=>opt(m.sha,titleFor(m))).join('');
  $('stop').hidden=cat.container;
  $('version').textContent='Версия '+cat.version;
- $('credits').innerHTML='Пример на основе ERA5 · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Линия реки — <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>';
- $('library').innerHTML=cat.items.map(m=>'<div class="record"><div><h2>'+esc(m.name)+'</h2><p>'+esc(m.credit)+' · '+m.start+'–'+m.end+' гг. · '+m.nx+' × '+m.ny+' узл. · '+fmt(m.count,0)+' значений · Пустых полей — '+m.empty+'</p><p>'+boxText(m.bounds)+'</p><p class="hash">SHA-256 '+m.sha+'</p></div><div class="actions"><a class="btn" href="api/source/'+m.sha+'">Исходный файл</a><button data-load="'+m.sha+'" class="btn primary">Открыть</button></div></div>').join('');
+ $('credits').innerHTML='<a href="https://crudata.uea.ac.uk/cru/data/hrg/cru_ts_4.09/" target="_blank" rel="noopener">CRU TS 4.09</a> · ERA5 · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>';
+ $('library').innerHTML=cat.items.map(m=>'<div class="record"><div><h2>'+esc(m.name)+'</h2><p>'+esc(m.credit)+' · '+m.start+'–'+m.end+' гг. · '+(m.masked?m.nodes+' ячеек суши':m.nx+' × '+m.ny+' узл.')+' · '+fmt(m.count,0)+' значений · Пустых полей — '+m.empty+'</p><p>'+boxText(m.bounds)+'</p><p class="hash">SHA-256 '+m.sha+'</p></div><div class="actions"><a class="btn" href="api/source/'+m.sha+'">Исходный файл</a><button data-load="'+m.sha+'" class="btn primary">Открыть</button></div></div>').join('');
 }
 async function historyPage(){
  const records=await api('api/history');
@@ -71,10 +79,11 @@ function filters(){
  $('month').innerHTML=months.map((s,i)=>opt(i+1,s)).join('');
  $('year').value=r.year;$('month').value=r.month;
  $('prev').disabled=r.year===m.start;$('next').disabled=r.year===m.end;
- $('areaName').textContent=r.box.every((v,i)=>v===m.bounds[i])?(demo(m)?'Москва и окрестности':'Вся область'):'Свой участок';
+ $('areaName').textContent=r.box.every((v,i)=>v===m.bounds[i])?'Выбрать участок':'Изменить участок';
  $('boxText').textContent=boxText(r.box);
 }
-function present(next){
+function present(next,view='analysis'){
+ if(view==='analysis')live=false;
  r=next;chosen=null;$('missingOnly').checked=false;hideTip();
  filters();
  const label=months[r.month-1]+' '+r.year,full=r.valid===r.cells.length;
@@ -86,22 +95,28 @@ function present(next){
  metric('check','Покрытие',pct(r.coverage),'Ячеек в расчёте — '+r.valid+' из '+r.cells.length,full?'complete':'');
  $('chartTitle').textContent='Аномалии по годам';
  $('chartNote').textContent=months[r.month-1]+' · '+r.source.start+'–'+r.source.end+' гг. · Среднее по площади, °C';
- $('meta').innerHTML='<span>'+esc(r.source.name)+' · Площадь участка '+fmt(r.area,1)+' км²</span><span>Расчёт '+r.id+' · Алгоритм '+esc(r.algorithm)+'</span>';
+ $('meta').innerHTML='<span>'+esc(r.source.name)+' · Площадь ячеек '+fmt(r.area,1)+' км²'+(r.source.masked?' · Покрытие по ячейкам выборки':'')+'</span><span>Расчёт '+r.id+' · Алгоритм '+esc(r.algorithm)+'</span>';
  for(const id of ['csv','pdf','series'])$(id).href='api/result/'+r.id+'.'+id;
- table();show('analysis');
+ table();show(view);
 }
-async function calc(dataset,year,month,box){present(await api('api/calculate',{dataset,year,month,box}))}
-function openData(m){return calc(m.sha,demo(m)?2024:m.end,demo(m)?7:(m.last_month||m.months.at(-1)),m.bounds)}
-function update(y=r.year,m=r.month,b=r.box){return task('Выполняется расчёт…',()=>calc(r.source.sha,y,m,b))}
-function table(){
+async function calc(dataset,year,month,box,view){present(await api('api/calculate',{dataset,year,month,box}),view)}
+function openData(m,view){return calc(m.sha,m.end,(demo(m)||europe(m))?7:(m.last_month||m.months.at(-1)),m.bounds,view)}
+function update(y=r.year,m=r.month,b=r.box){return task('Выполняется расчёт…',()=>calc(r.source.sha,y,m,b,$('weather').hidden?'analysis':'weather'))}
+function table(page=0){
  const rows=[];let count=0;
  r.cells.forEach((c,i)=>{
   if((chosen!=null&&chosen!==i)||($('missingOnly').checked&&!c.reason))return;
   count++;
+  if(count<=page*100||count>(page+1)*100)return;
   rows.push('<tr data-n="'+i+'"><td>'+coord(c.lat)+'</td><td>'+coord(c.lon)+'</td><td>'+fmt(c.t)+'</td><td>'+fmt(c.norm)+'</td><td class="'+color(c.delta)+'"><b>'+signed(c.delta)+'</b></td><td>'+fmt(c.area)+'</td><td>'+fmt(c.delta==null?0:c.area)+'</td><td>'+(30-c.missing.length)+'</td><td><span class="status '+(c.reason?'bad':'')+'">'+(c.reason||'Учтена')+'</span></td></tr>');
  });
  $('rows').innerHTML=rows.join('')||'<tr><td colspan="9">Пропусков нет</td></tr>';
  $('badge').textContent=count;$('clear').hidden=chosen==null;
+ $('pageCells').hidden=count<=100;
+ $('pageNo').textContent=(page*100+1)+'–'+Math.min(count,(page+1)*100)+' из '+count;
+ $('pageBack').disabled=!page;$('pageNext').disabled=count<=(page+1)*100;
+ $('pageBack').onclick=()=>table(page-1);$('pageNext').onclick=()=>table(page+1);
+ $('rows').closest('.scroll').scrollTop=0;
  $('cellNote').textContent=chosen==null?'Выберите ячейку на карте или в таблице':r.cells[chosen].missing.length?'В базовом периоде нет данных за '+r.cells[chosen].missing.join(', '):'Базовый период заполнен полностью';
  document.querySelectorAll('g.cell').forEach(g=>g.classList.toggle('locked',+g.dataset.i===chosen));
 }
@@ -115,9 +130,8 @@ function tooltip(e,msg){
 function hideTip(){$('tooltip').hidden=true}
 function bind(svg,selector,info,action){
  svg.querySelectorAll(selector).forEach(el=>{
- const msg=info(el.dataset);
- el.setAttribute('aria-label',msg.replace(/<[^>]+>/g,' '));
- el.onpointermove=el.onfocus=e=>tooltip(e,msg);el.onpointerleave=el.onblur=hideTip;
+ if(r.cells.length<=100||selector!=='.cell')el.setAttribute('aria-label',info(el.dataset).replace(/<[^>]+>/g,' '));
+ el.onpointermove=el.onfocus=e=>{const msg=info(el.dataset);el.setAttribute('aria-label',msg.replace(/<[^>]+>/g,' '));tooltip(e,msg)};el.onpointerleave=el.onblur=hideTip;
  el.onclick=()=>action(el.dataset);
  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}};
  });
@@ -139,7 +153,7 @@ function map(){
  r.cells.forEach((v,i)=>{
   const [west,south,east,north]=v.rect,x0=x(west),y0=y(north),dx=x(east)-x0,dy=y(south)-y0;
   s+='<g tabindex="0" role="button" data-i="'+i+'" class="cell '+(chosen===i?'locked':'')+'"><rect class="tile" x="'+x0+'" y="'+y0+'" width="'+dx+'" height="'+dy+'" fill="'+paint(v.delta)+'" stroke="#fff" stroke-width="'+Math.min(1.5,dx/8,dy/8)+'"/></g>';
-  if(labels&&dx>=28&&dy>17&&v.delta!=null)nums+=textAt(x0+dx/2,y0+dy/2+4,signed(v.delta,W/((c-a)/.25)*.5>45&&dx>45?2:1),'middle','font-size="'+(dx>54?14:11)+'" font-weight="600" fill="'+(Math.abs(v.delta)>3.15?'#fff':'#402d27')+'"');
+  if(labels&&dx>=28&&dy>17&&v.delta!=null)nums+=textAt(x0+dx/2,y0+dy/2+4,signed(v.delta,W/((c-a)/(r.source.step||.25))*.5>45&&dx>45?2:1),'middle','font-size="'+(dx>54?14:11)+'" font-weight="600" fill="'+(Math.abs(v.delta)>3.15?'#fff':'#402d27')+'"');
  });
  if(demo(r.source))s+='<polyline points="'+cat.river.map(q=>x(q[0])+','+y(q[1])).join(' ')+'" stroke="#336e8b" stroke-width="2" opacity=".36" fill="none" clip-path="url(#field)" pointer-events="none"/>';
  s+='<g pointer-events="none">'+nums+'</g>';
@@ -183,24 +197,6 @@ function chart(){
  },({year})=>update(+year));
 }
 function plots(){if(alive&&r&&!$('analysis').hidden){map();chart()}}
-function region(){
- const bounds=r.source.bounds,[a,b,c,d]=bounds,m=(b+d)/2;
- const fields=['west','south','east','north'];
- const fill=arr=>fields.forEach((id,i)=>$(id).value=+arr[i].toFixed(6));
- $('invalid').textContent='';$('limits').textContent='Доступны '+boxText(bounds)+'.';
- $('presets').innerHTML='';
- for(const [name,box] of [['Вся область',bounds],['Север',[a,m,c,d]],['Юг',[a,b,c,m]]]){
-  const btn=document.createElement('button');btn.className='mini';btn.type='button';btn.textContent=name;
-  btn.onclick=()=>fill(box);$('presets').append(btn);
- }
- fill(r.box);
- $('boundsForm').onsubmit=e=>{
-  e.preventDefault();const box=fields.map(id=>+Number($(id).value).toFixed(6)),[w,s,east,n]=box;
-  if(!(a<=w&&w<east&&east<=c&&b<=s&&s<n&&n<=d)){$('invalid').textContent='Выберите прямоугольник положительной площади внутри доступных границ.';return}
-  $('region').close();update(r.year,r.month,box);
- };
- $('region').showModal();
-}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
  if(locked)return;
  if(b.dataset.view==='history')task('Открываем историю…',historyPage);
@@ -220,7 +216,7 @@ $('source').onchange=()=>task('Открываем набор…',()=>openData(so
 $('year').onchange=()=>update(+$('year').value);
 $('month').onchange=()=>update(r.year,+$('month').value);
 $('prev').onclick=()=>update(r.year-1);$('next').onclick=()=>update(r.year+1);
-$('area').onclick=region;
+$('area').onclick=()=>region();
 $('layer').onclick=()=>{labels=!labels;map()};
 $('clear').onclick=()=>choose(null);
 $('rows').onclick=e=>{const tr=e.target.closest('[data-n]');if(tr)choose(+tr.dataset.n)};
@@ -247,4 +243,3 @@ addEventListener('scroll',hideTip);
 new ResizeObserver(plots).observe($('map'));
 new ResizeObserver(plots).observe($('timeline'));
 setInterval(()=>{if(alive)api('api/ping').catch(()=>alertText('Нет связи с приложением. Запустите «Изотерму» ещё раз.'))},30000);
-task('Открываем пример…',async()=>{await catalog();await openData(source(cat.default))});

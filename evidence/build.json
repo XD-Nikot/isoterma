@@ -1,7 +1,9 @@
 {
-  "environment_s": 12.5014033,
-  "tests_s": 2.2022629,
-  "pack_s": 21.3309987,
-  "executable_bytes": 39969648,
-  "sha256": "0C2ECA5BBA4EC2D2E0F112CDDC819ABBE8569E2A26049E510E5518A64BE6CDD9"
+  "version": "1.2.0",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "pyinstaller": "6.22.3",
+  "executable_bytes": 42110990,
+  "sha256": "17178fdef4ac554d161dabe177f7de978c96459cb7496e4a54304cf2f36fbfdc",
+  "epf_sha256": "6e2a64671c8b4d97337114646109344c132229a9b2a4957bf398b6e24bb0af4a"
 }
