@@ -1,0 +1,348 @@
+{
+  "credit": "Contains modified Copernicus Climate Change Service information. ERA5 via Open-Meteo (CC BY 4.0).",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "reference": "https://github.com/open-meteo/open-data",
+  "base_url": "https://openmeteo.s3.us-west-2.amazonaws.com/data/copernicus_era5/temperature_2m/",
+  "processed": "2026-12-27",
+  "method": "All UTC hours, arithmetic mean per month, +273.15, 24-bit GRIB1. Not the original CDS monthly file.",
+  "total_hours": 298056,
+  "sha256": "f3cf3103cd90c061c67f657a9af7e2404f858dd7b5257670b77ffcae12f5be8e",
+  "files": {
+    "year_1991": {
+      "size": 4221972552,
+      "etag": "a651556c2044594f9f74b363c024fc1f-504"
+    },
+    "year_1992": {
+      "size": 4234574992,
+      "etag": "13c3fef6e3664fae2d671bed759e6896-505"
+    },
+    "year_1993": {
+      "size": 4229442032,
+      "etag": "d38fae777389b02477f627002e04ad4a-505"
+    },
+    "year_1994": {
+      "size": 4221303104,
+      "etag": "3723edc0419155e45f052e12727b37d0-504"
+    },
+    "year_1995": {
+      "size": 4220781936,
+      "etag": "2204725a39221d5a890cd06f04c3b661-504"
+    },
+    "year_1996": {
+      "size": 4234537912,
+      "etag": "5e6edd4259897a76ce152ed6efaa2988-505"
+    },
+    "year_1997": {
+      "size": 4235368576,
+      "etag": "39a42b02a2321dfe3b10de3d4a3e83bc-505"
+    },
+    "year_1998": {
+      "size": 4223149840,
+      "etag": "1696ce13d7b9b0ba578208cbc8bb49d7-504"
+    },
+    "year_1999": {
+      "size": 4236478032,
+      "etag": "bd8c41fcb7f1fa7c3b22a00eed934e61-506"
+    },
+    "year_2000": {
+      "size": 4242883080,
+      "etag": "cff3f0247a0cdcb55c44e5695c0e8638-506"
+    },
+    "year_2001": {
+      "size": 4237923456,
+      "etag": "30e6ed0c35ad3483d572db832f53c164-506"
+    },
+    "year_2002": {
+      "size": 4224548112,
+      "etag": "2476fd32deb4ef503c9a7cf27729e8e2-504"
+    },
+    "year_2003": {
+      "size": 4228317688,
+      "etag": "0dc8aeadb4db595a7b0df4a6491a11f6-505"
+    },
+    "year_2004": {
+      "size": 4241925768,
+      "etag": "bef8a81852afc56f7d4b6fcf027284c0-506"
+    },
+    "year_2005": {
+      "size": 4223564200,
+      "etag": "cef768d22e0d1accc707a9fe57f565fd-504"
+    },
+    "year_2006": {
+      "size": 4228876696,
+      "etag": "89cb1569df09e0b6e4910914ccc7e2a3-505"
+    },
+    "year_2007": {
+      "size": 4222562616,
+      "etag": "de97d8c86527a4f92abceee3efe36a8a-504"
+    },
+    "year_2008": {
+      "size": 4254499528,
+      "etag": "aa09e56a0f6a03fd384583f8bb5086a8-508"
+    },
+    "year_2009": {
+      "size": 4235444240,
+      "etag": "30a8cf5e12e79cac661321500cdd9b7f-505"
+    },
+    "year_2010": {
+      "size": 4239184152,
+      "etag": "cc28fd4a6be8bce9384ce714b987cf7f-506"
+    },
+    "year_2011": {
+      "size": 4241120048,
+      "etag": "c33e3642f488ba843df261e94e9f0c0b-506"
+    },
+    "year_2012": {
+      "size": 4257032680,
+      "etag": "47134d4590756183931e7a04a542dcd3-508"
+    },
+    "year_2013": {
+      "size": 4239638352,
+      "etag": "8cc8aae23176400a5bdb51b0c84900c5-506"
+    },
+    "year_2014": {
+      "size": 4241728568,
+      "etag": "b86f702551016e6d9763da9071ed3630-506"
+    },
+    "year_2015": {
+      "size": 4241771896,
+      "etag": "5ce59ff24a69920d482f90de81ab5a96-506"
+    },
+    "year_2016": {
+      "size": 4241874184,
+      "etag": "c631ca831a7415bb6138313dd001bae1-506"
+    },
+    "year_2017": {
+      "size": 4230949040,
+      "etag": "d5ce4ad0619098cd1d55f1de44df1d91-505"
+    },
+    "year_2018": {
+      "size": 4235952256,
+      "etag": "2137e22287fda76ed9656bd8fda4113d-505"
+    },
+    "year_2019": {
+      "size": 4234539256,
+      "etag": "d59636c1e99e494b1b7637c78b02b439-505"
+    },
+    "year_2020": {
+      "size": 4244065392,
+      "etag": "653147be70255b41fc60dbf3a6ff9a81-506"
+    },
+    "year_2021": {
+      "size": 4242434928,
+      "etag": "4bc0decb9355386d3d3d5941104fda74-506"
+    },
+    "chunk_904": {
+      "size": 240258072,
+      "etag": "da2a7dcd9a90112dee451db82d83bc51-29"
+    },
+    "chunk_905": {
+      "size": 241247384,
+      "etag": "d36bd271a5e26d072e62d5cdac605a6e-29"
+    },
+    "chunk_906": {
+      "size": 242195208,
+      "etag": "f64f11a1bb6b6086cd5b8a9eaedbfd68-29"
+    },
+    "chunk_907": {
+      "size": 246122752,
+      "etag": "93f2616b4ce9a44ebfa9d35791b1f977-30"
+    },
+    "chunk_908": {
+      "size": 246271240,
+      "etag": "e13b21307eb9eb9b325a89592618a96c-30"
+    },
+    "chunk_909": {
+      "size": 247338480,
+      "etag": "f2c412a4e87f40809604794fb7eda915-30"
+    },
+    "chunk_910": {
+      "size": 246627912,
+      "etag": "ef8638d7d456fc7c4fc700d4d12dcea4-30"
+    },
+    "chunk_911": {
+      "size": 246238176,
+      "etag": "a489fcf3315a26a6b5ade38d726a61bf-30"
+    },
+    "chunk_912": {
+      "size": 245562344,
+      "etag": "37552aa7a50950dd4308b8e54549c10a-30"
+    },
+    "chunk_913": {
+      "size": 247223440,
+      "etag": "cbfc5404f318da26ef180595b32dcab7-30"
+    },
+    "chunk_914": {
+      "size": 244767176,
+      "etag": "374df7e0f034359574a297a75c7b6001-30"
+    },
+    "chunk_915": {
+      "size": 246168528,
+      "etag": "1fe6a5100c83efea52a3753328dd4e6a-30"
+    },
+    "chunk_916": {
+      "size": 245262024,
+      "etag": "5d9c0a4802fdc8bc7b96a1096c4d473b-30"
+    },
+    "chunk_917": {
+      "size": 245692304,
+      "etag": "98553f9a6333a913a25d5ff3b6830484-30"
+    },
+    "chunk_918": {
+      "size": 244719432,
+      "etag": "0a40538dc2904c693d95e87addc26555-30"
+    },
+    "chunk_919": {
+      "size": 243139024,
+      "etag": "c9653924637aa6758c9728f36a8ba731-29"
+    },
+    "chunk_920": {
+      "size": 241820600,
+      "etag": "4270ca90da78ae3e2d539b6b7529d5ff-29"
+    },
+    "chunk_921": {
+      "size": 238773280,
+      "etag": "f180d2191819ffffeb425fd74d8afb00-29"
+    },
+    "chunk_922": {
+      "size": 240143496,
+      "etag": "8fb05b5c6b06bf12b73f861f00c0722e-29"
+    },
+    "chunk_923": {
+      "size": 242763512,
+      "etag": "75d9ea3bded9c2d8fe8ca3487cae6efc-29"
+    },
+    "chunk_924": {
+      "size": 245159624,
+      "etag": "7783a582b7ea98f9144bb5fe0076fc59-30"
+    },
+    "chunk_925": {
+      "size": 247000880,
+      "etag": "b2eac75736f9d2f0914f1d1ac0f143c9-30"
+    },
+    "chunk_926": {
+      "size": 247063592,
+      "etag": "a905d5936fa85afa4e028e9ee6b2ecc6-30"
+    },
+    "chunk_927": {
+      "size": 247124152,
+      "etag": "d788af684aaadac8db750d494be255d8-30"
+    },
+    "chunk_928": {
+      "size": 248271560,
+      "etag": "68d4db97ccca30c59be9e3c491b80ec8-30"
+    },
+    "chunk_929": {
+      "size": 245120592,
+      "etag": "310972bd7ff863d674fbc16b86fd721e-30"
+    },
+    "chunk_930": {
+      "size": 246613184,
+      "etag": "98ea98d83b94c0929cee9bb5386d50d9-30"
+    },
+    "chunk_931": {
+      "size": 245634920,
+      "etag": "432a5eb85985c8f1b3e68b4af872a21e-30"
+    },
+    "chunk_932": {
+      "size": 245174608,
+      "etag": "247432c84f66fafe24db5a71ffec588a-30"
+    },
+    "chunk_933": {
+      "size": 245908800,
+      "etag": "bca033fd1f8c3514a3fe56e8294ecbab-30"
+    },
+    "chunk_934": {
+      "size": 244102912,
+      "etag": "3c629f9f16cddd31e72fcd54c917b7f1-30"
+    },
+    "chunk_935": {
+      "size": 243491848,
+      "etag": "4a415d99f736eaed6467427848a2fca3-30"
+    },
+    "chunk_936": {
+      "size": 244037872,
+      "etag": "4d089e2e5f3374bbc606bfdb48994282-30"
+    },
+    "chunk_937": {
+      "size": 241935320,
+      "etag": "fd5617debce315fb140935c56113c7e1-29"
+    },
+    "chunk_938": {
+      "size": 239719952,
+      "etag": "09dd5263829d264e26d7cd6467aa9984-29"
+    },
+    "chunk_939": {
+      "size": 241325368,
+      "etag": "4eacc34f4bdd3ed85874223af3be9348-29"
+    },
+    "chunk_940": {
+      "size": 240480888,
+      "etag": "22f7471979d71df1deec05146ec38526-29"
+    },
+    "chunk_941": {
+      "size": 242968792,
+      "etag": "47277adae2d2b92f23063d77fdc445f6-29"
+    },
+    "chunk_942": {
+      "size": 245394328,
+      "etag": "1a1b2322f734c5a3c8150381c8c0bd6d-30"
+    },
+    "chunk_943": {
+      "size": 247470352,
+      "etag": "1f49e11d0787f617cff19a33fb287702-30"
+    },
+    "chunk_944": {
+      "size": 246509928,
+      "etag": "efe39c5351dcb4695dcbc558f64c6947-30"
+    },
+    "chunk_945": {
+      "size": 245438160,
+      "etag": "611334fbdec95afc5a2ce0ec07be9350-30"
+    },
+    "chunk_946": {
+      "size": 246131408,
+      "etag": "d6397d15a018602fe720dde3ffcbb8ab-30"
+    },
+    "chunk_947": {
+      "size": 245637152,
+      "etag": "6c7e660a2b570f7b032bef5506634f7f-30"
+    },
+    "chunk_948": {
+      "size": 245791080,
+      "etag": "fae8ba094145bfe68d58ba694af74e95-30"
+    },
+    "chunk_949": {
+      "size": 244795976,
+      "etag": "3ed01f3501d500746232cd8f9eab0bd9-30"
+    },
+    "chunk_950": {
+      "size": 245150112,
+      "etag": "48ab5b2e52e642b2983ea40844c806ff-30"
+    },
+    "chunk_951": {
+      "size": 243459592,
+      "etag": "a92a0c740ecf971755b97bde0ddc2332-30"
+    },
+    "chunk_952": {
+      "size": 243376576,
+      "etag": "10fceefe52b9d323cc3b7e95f22b1a4e-30"
+    },
+    "chunk_953": {
+      "size": 242293496,
+      "etag": "51bcd8b5c6f85117ae9b45dd39657767-29"
+    },
+    "chunk_954": {
+      "size": 241786208,
+      "etag": "c78e5a9a288bad63c6e3fa5c49052aa6-29"
+    },
+    "chunk_955": {
+      "size": 239418952,
+      "etag": "68e30fece15970664f05014a7cc25470-29"
+    },
+    "chunk_956": {
+      "size": 238626504,
+      "etag": "dd793c17a0be7c881868740abb890bbf-29"
+    }
+  }
+}

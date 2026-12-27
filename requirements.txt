@@ -1,0 +1,6 @@
+eccodes==2.51.0
+numpy==2.5.5
+reportlab==5.2.0
+pillow==13.0.0
+cffi==2.1.1
+findlibs==0.1.5

@@ -1,0 +1,34 @@
+{
+  "index": {
+    "schemaVersion": 2,
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "manifests": [
+      {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:fbbe64f7a03cd6688782934c95526dc7f17acddf5354cd44e1ae475552242307",
+        "size": 1037,
+        "platform": {
+          "os": "linux",
+          "architecture": "amd64"
+        },
+        "annotations": {
+          "org.opencontainers.image.ref.name": "isoterma:1.1.0",
+          "io.containerd.image.name": "docker.io/library/isoterma:1.1.0"
+        }
+      }
+    ]
+  },
+  "archive_sha256": "sha256:fa0f704d3c11088c8341e8a9ebe39e0e96837eb0c7c7173853a7002c80d34752",
+  "cmd": [
+    "python",
+    "app.py",
+    "--container",
+    "--no-browser",
+    "--port",
+    "8765",
+    "--home",
+    "/data"
+  ],
+  "python": "3.12.16",
+  "base": "sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7"
+}

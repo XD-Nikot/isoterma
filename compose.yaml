@@ -1,0 +1,16 @@
+services:
+  isoterma:
+    image: isoterma:1.1.0
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - climate:/data
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=192m,mode=1777
+volumes:
+  climate:

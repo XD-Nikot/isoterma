@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3*
+*.exe
+cache/
+build/
+*.spec
+*.log
+!evidence/ui.log
+*.grib.aux.xml
+*.sqlite3-*
+ui-profile/
+restore-*/
+node_modules/
+test-profile/
+.env

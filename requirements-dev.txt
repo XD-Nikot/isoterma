@@ -1,0 +1,4 @@
+-r requirements.txt
+pyinstaller==6.22.3
+omfiles==1.2.0
+fsspec==2026.9.0

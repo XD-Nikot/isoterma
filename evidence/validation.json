@@ -1,0 +1,66 @@
+{
+  "source": "f3cf3103cd90c061c67f657a9af7e2404f858dd7b5257670b77ffcae12f5be8e",
+  "load_s": 0.4193875000019034,
+  "initial_counts": [
+    1,
+    25,
+    10200,
+    0
+  ],
+  "query": "SELECT o.year,n.lat,n.lon,o.temp_c FROM node n JOIN observation o ON o.node_id=n.id\n              WHERE n.dataset=? AND o.month=? AND n.lat>? AND n.lat<? AND n.lon>? AND n.lon<?",
+  "plan": [
+    [
+      3,
+      0,
+      47,
+      "SEARCH n USING COVERING INDEX sqlite_autoindex_node_1 (dataset=? AND lat>? AND lat<?)"
+    ],
+    [
+      20,
+      0,
+      55,
+      "SEARCH o USING PRIMARY KEY (node_id=? AND month=?)"
+    ]
+  ],
+  "schema": [
+    [
+      "dataset",
+      "CREATE TABLE dataset(\n  sha TEXT PRIMARY KEY, meta TEXT NOT NULL, content BLOB NOT NULL, added TEXT NOT NULL\n)"
+    ],
+    [
+      "node",
+      "CREATE TABLE node(\n  id INTEGER PRIMARY KEY, dataset TEXT NOT NULL REFERENCES dataset(sha),\n  lat REAL NOT NULL, lon REAL NOT NULL, UNIQUE(dataset,lat,lon)\n)"
+    ],
+    [
+      "observation",
+      "CREATE TABLE observation(\n  node_id INTEGER NOT NULL REFERENCES node(id),\n  year INTEGER NOT NULL, month INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),\n  temp_c REAL, PRIMARY KEY(node_id,month,year)\n) WITHOUT ROWID"
+    ],
+    [
+      "run",
+      "CREATE TABLE run(\n  id TEXT PRIMARY KEY, dataset TEXT NOT NULL REFERENCES dataset(sha),\n  year INTEGER NOT NULL, month INTEGER NOT NULL, bounds TEXT NOT NULL,\n  version TEXT NOT NULL, created TEXT NOT NULL, snapshot TEXT NOT NULL,\n  UNIQUE(dataset,year,month,bounds,version)\n)"
+    ],
+    [
+      "run_created",
+      "CREATE INDEX run_created ON run(created DESC)"
+    ]
+  ],
+  "n": 408,
+  "max_abs_base_sum_C": 4.973799150320701e-14,
+  "db_bytes": 4038656,
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "fk": [],
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite": "3.53.1",
+  "numpy": "2.5.5",
+  "eccodes": "2.51.0",
+  "dask": "2026.11.0",
+  "xarray": "2026.12.0",
+  "psutil": "7.2.2",
+  "ram_bytes": 16421961728,
+  "os": "Windows-10-10.0.19045-SP0",
+  "program": "1.1.0"
+}

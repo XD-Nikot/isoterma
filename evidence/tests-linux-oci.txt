@@ -1,0 +1,53 @@
+VM READY
+Linux 6.12.115-0-virt
+runc version 1.3.3
+commit: v1.3.3-0-gd842d771
+spec: 1.2.1
+go: go1.23.12
+libseccomp: 2.5.6
+OCI TESTS BEGIN
+test_absent_base_month (test_climate.TestModel.test_absent_base_month) ... ok
+test_chapter_1 (test_climate.TestModel.test_chapter_1) ... ok
+test_invalid_csv (test_climate.TestModel.test_invalid_csv) ... ok
+test_invalid_grib (test_climate.TestModel.test_invalid_grib) ... ok
+test_missing_middle_year (test_climate.TestModel.test_missing_middle_year) ... ok
+test_reference_mass (test_climate.TestModel.test_reference_mass) ... ok
+test_shape (test_climate.TestModel.test_shape) ... ok
+test_units (test_climate.TestModel.test_units) ... ok
+test_bad_load (test_climate.TestStorage.test_bad_load) ... ok
+test_dataset_and_history (test_climate.TestStorage.test_dataset_and_history) ... ok
+test_export_recalculation (test_climate.TestStorage.test_export_recalculation) ... ok
+test_bad_origin_and_input (tests.test_http.TestHTTP.test_bad_origin_and_input) ... ok
+test_full_cycle (tests.test_http.TestHTTP.test_full_cycle) ... ok
+test_import_missing (tests.test_http.TestHTTP.test_import_missing) ... ok
+test_archive_contents (tests.test_release.TestRelease.test_archive_contents) ... ok
+test_backup_and_restore (tests.test_release.TestRelease.test_backup_and_restore) ... ok
+test_changed_blob (tests.test_release.TestRelease.test_changed_blob) ... ok
+test_changed_series (tests.test_release.TestRelease.test_changed_series) ... ok
+test_changed_snapshot (tests.test_release.TestRelease.test_changed_snapshot) ... ok
+test_check_without_mean (tests.test_release.TestRelease.test_check_without_mean) ... ok
+test_foreign_keys (tests.test_release.TestRelease.test_foreign_keys) ... ok
+test_future_schema_left_intact (tests.test_release.TestRelease.test_future_schema_left_intact) ... ok
+test_id_collision (tests.test_release.TestRelease.test_id_collision) ... ok
+test_identical_parallel_queries (tests.test_release.TestRelease.test_identical_parallel_queries) ... ok
+test_mask_on_edge (tests.test_release.TestRelease.test_mask_on_edge) ... ok
+test_non_leap_and_leap_temperature (tests.test_release.TestRelease.test_non_leap_and_leap_temperature) ... ok
+test_parallel_import (tests.test_release.TestRelease.test_parallel_import) ... ok
+test_recompute_after_version_change (tests.test_release.TestRelease.test_recompute_after_version_change) ... ok
+test_schema_upgrade (tests.test_release.TestRelease.test_schema_upgrade) ... ok
+test_step_boundaries (tests.test_release.TestRelease.test_step_boundaries) ... ok
+test_transaction_rollback (tests.test_release.TestRelease.test_transaction_rollback) ... ok
+test_wrong_code (tests.test_release.TestRelease.test_wrong_code) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 45.816s
+
+OK
+OCI EXIT 0
+http://127.0.0.1:8765/
+HEALTH CHECK
+{"status": "ok", "version": "1.1.0"}
+{"algorithm": "1.1.0", "box": [37.0, 55.0, 38.0, 56.0], "year": 2024, "month": 7, "cells": [{"lat": 56.0, "lon
+ZIP BYTES
+89847 /run/package
+[  108.518070] reboot: Power down
